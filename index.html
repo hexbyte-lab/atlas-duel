@@ -89,6 +89,7 @@ path{vector-effect:non-scaling-stroke}#map .marks,#map .truth,#map .ghost{pointe
 #status{display:flex;flex-direction:column;gap:6px}
 .st{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.st em{margin-left:auto;font-style:normal;color:var(--mute);font-weight:700}
 .st em.ok{color:var(--good)}
+.nm2{width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
 .reacts{display:flex;gap:6px;flex-wrap:wrap}.reacts button{font-size:22px;padding:0;width:46px}
 .rev{display:flex;gap:14px;align-items:center}.rev img{width:96px;border-radius:6px;box-shadow:0 3px 10px #0003}
 .rev h2{font-size:32px}.rev p{margin:4px 0 0;color:var(--mute);font-weight:700}
@@ -194,7 +195,8 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
     return peersCache = Object.freeze([me, ...rest]);
   }
   let firing = 0;
-  function firePeers() { peersCache = null; if (firing) return; firing = requestAnimationFrame(() => { firing = 0; const ps = peers(); peerL.forEach(f => f({ peers: ps, joined: [], left: [], updated: [] })); }); }
+  // setTimeout, not requestAnimationFrame: rAF never fires in a hidden tab, so a host who switched tabs to send the invite would stop seeing peers.
+  function firePeers() { peersCache = null; if (firing) return; firing = setTimeout(() => { firing = 0; const ps = peers(); peerL.forEach(f => f({ peers: ps, joined: [], left: [], updated: [] })); }, 0); }
 
   /* ---- connection ---- */
   let peer = null, isHost = false, hostConn = null, conns = [], retryT = 0, status = 'connecting', gen = 0;
@@ -333,7 +335,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const COLORS=['#ff4d6d','#7c3aed','#0e9f6e','#ea580c','#db2777','#0f172a'];
 const EMOJI=['😂','🔥','😱','👏','🤯','😤'];
-const PLACE_S=30,BONUS_S=12,KM=6371,BONUS_PTS=200;
+const PLACE_S=30,BONUS_S=12,NEXT_S=20,MAXP=8,KM=6371,BONUS_PTS=200;
 const KIND={shape:'Shape',flag:'Flag',cap:'Capital'};
 const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#64748b';
 const safeName=n=>String(n||'Player').slice(0,16);
@@ -514,13 +516,13 @@ function renderLobby(){
   document.querySelectorAll('#sets .seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S.set[s.dataset.k])===b.dataset.v)));
   const ps=lobbyPlayers();
   $('#plist').innerHTML=ps.map(p=>`<span class="pl" style="--c:${p.color}"><i class="dot"></i>${esc(p.name)}${p.me?' <small>you</small>':''}${p.on&&!p.me?'<i class="on" title="Online"></i>':''}</span>`).join('');
-  $('#hint').textContent=ps.length<2?'Waiting for your friend to open the link. Or practise solo while you wait.':`${ps.length} players ready. Anyone can press start.`;
+  $('#hint').textContent=ps.length<2?'Waiting for your friend to open the link. Or practise solo while you wait.':ps.length>MAXP?`${ps.length} here. The first ${MAXP} play, the rest watch and join the next match.`:`${ps.length} players ready. Anyone can press start.`;
   const st=$('#start');st.textContent=ps.length<2?'Practise solo':'Start the duel';
   st.disabled=!WORLD||!S.me.name||!canWrite();
   $('#loadmsg').textContent=!WORLD?'Loading the map…':!S.me.name?'Type your name to play.':'';
 }
 function startMatch(players){
-  const used=new Set();players=players.map(p=>{let c=safeColor(p.color);if(used.has(c))c=COLORS.find(x=>!used.has(x))||c;used.add(c);return{...p,color:c}});
+  players=players.slice(0,MAXP);const used=new Set();players=players.map(p=>{let c=safeColor(p.color);if(used.has(c))c=COLORS.find(x=>!used.has(x))||c;used.add(c);return{...p,color:c}});
   const set={...S.set};const rounds=makeRounds(set);
   const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'playing',at:Date.now(),by:S.me.pid,settings:set,players,rounds,round:0};
   writeMatch(m);
@@ -550,7 +552,7 @@ function panelHTML(m,i,rd,c,ph){
   if(ph==='bonus'){const q=rd.t==='flag'?'cap':'flag';
     return head(m,i,rd)+`<h3>Bonus +${BONUS_PTS}: ${q==='cap'?"what's its capital?":'which flag is it?'}</h3><div class="opts">${rd.o.map(code=>{const x=BY[code];return q==='cap'?`<button class="opt cap" data-o="${code}">${esc(x.cap)}</button>`:`<button class="opt" data-o="${code}" aria-label="Flag option">${flagImg(code,'Flag option')}</button>`}).join('')}</div>`+timerHTML+`<button id="skipb">Skip bonus</button><div id="status"></div>`}
   if(ph==='wait'||ph==='watch'){const a=S.local.r[i];
-    return head(m,i,rd)+clue(rd,c)+`<h3>${ph==='wait'?'Locked in. Waiting…':'You are watching this round'}</h3>${a&&a.b?`<p class="how">Bonus answer ${a.bo?'<b style="color:var(--good)">correct</b>':'<b style="color:var(--hot)">wrong</b>'}. Placement score shows at the reveal.</p>`:''}<div id="status"></div><button id="force" hidden>Reveal now</button>`+reactHTML}
+    return head(m,i,rd)+clue(rd,c)+`<h3>${ph==='wait'?'Locked in. Waiting…':"Match in progress. You're watching and will be in the next one"}</h3>${a&&a.b?`<p class="how">Bonus answer ${a.bo?'<b style="color:var(--good)">correct</b>':'<b style="color:var(--hot)">wrong</b>'}. Placement score shows at the reveal.</p>`:''}<div id="status"></div><button id="force" hidden>Reveal now</button>${ph==='watch'?`<div><label for="nm2">Your name, to join the next match</label><input id="nm2" class="nm2" maxlength="16" placeholder="Type your name" value="${esc(S.me.name)}"></div>`:''}`+reactHTML}
   // reveal
   const tot=totals(i);const rows=m.players.map(p=>({p,a:ansOf(p.pid).r[i]||{}})).sort((x,y)=>(+y.a.tot||0)-(+x.a.tot||0));const best=rows[0]&&(+rows[0].a.tot||0);
   const last=i+1>=m.rounds.length;
@@ -558,10 +560,10 @@ function panelHTML(m,i,rd,c,ph){
   <div class="rev">${flagImg(c.c,c.name+' flag')}<div><h2>${esc(c.name)}</h2><p>Capital: ${esc(c.cap)}</p></div></div>
   <div class="res">${rows.map(({p,a})=>`<div class="rr${rows.length>1&&(+a.tot||0)===best&&best>0?' win':''}" style="--c:${safeColor(p.color)}"><i class="dot"></i><span class="nm">${esc(safeName(p.name))}${p.pid===S.me.pid?' (you)':''}</span><span class="pt">+${+a.tot||0}</span>
    <span class="br">${!a.g?'No placement':(+a.km||0)===0||(+a.p||0)>=990?'Spot on!':`${(+a.km||0).toLocaleString()} km off`} · place ${+a.p||0} · bonus ${a.bo?'+'+BONUS_PTS:'0'} · speed ${+a.s||0} · total ${tot[p.pid]}</span></div>`).join('')}</div>
-  <button class="btn big" id="next">${last?'See final results':'Next round'}</button><div id="status"></div><button id="force" hidden>Continue anyway</button>`+reactHTML;
+  ${isPlayer()?`${timerHTML}<button class="btn big" id="next">${last?'See final results':'Next round'}</button><p class="how" style="font-size:13px;margin-top:-6px">Moves on when everyone's ready, or when the timer runs out.</p>`:''}<div id="status"></div>`+reactHTML;
 }
 function bindPanel(ph){
-  const P=$('#panel');
+  const P=$('#panel');const n2=$('#nm2');if(n2)n2.oninput=()=>{S.me.name=n2.value.trim().slice(0,16);LS.set('name',S.me.name);$('#nm').value=S.me.name;saveSeat();pushPresence()};
   P.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='lock')lock();
     else if(b.dataset.o)answerBonus(b.dataset.o,b);
@@ -585,9 +587,10 @@ function tick(){
   const m=S.match;if(!m||m.status!=='playing'||!isPlayer())return;const i=m.round,ph=phase();let left=null,tot=1;
   if(ph==='place'&&S.local.st[i]){tot=PLACE_S;left=PLACE_S-(Date.now()-S.local.st[i])/1000}
   if(ph==='bonus'&&S.local.bst[i]){tot=BONUS_S;left=BONUS_S-(Date.now()-S.local.bst[i])/1000}
+  if(ph==='reveal'&&S.revealAt){tot=NEXT_S;left=NEXT_S-(Date.now()-S.revealAt)/1000}
   if(left==null)return;const tb=$('#tbar'),ts=$('#tsec');
   if(tb)tb.style.setProperty('--w',Math.max(0,left/tot*100)+'%');if(ts)ts.textContent=Math.max(0,Math.ceil(left));
-  if(left<=0){if(ph==='place')lock();else answerBonus(null)}
+  if(left<=0){if(ph==='place')lock();else if(ph==='bonus')answerBonus(null);else if(ph==='reveal'){const k=m.id+':'+i;if(!S.force.next[k]){S.force.next[k]=1;if(S.local.ready<i)ready();else refresh()}}}
 }
 setInterval(()=>{tick();if(document.body.dataset.view==='game'&&$('#force')?.hidden)renderStatus(phase())},200);
 
@@ -627,7 +630,7 @@ function renderFinal(){
   <h3>Round by round</h3><div class="rbr">${m.rounds.map((rd,j)=>{const c=BY[rd.c];return`<div class="rb"><span class="nm">${esc(c?.name)}</span><div class="bars">${m.players.map(p=>`<i style="--c:${safeColor(p.color)};--w:${Math.max(2,((+ansOf(p.pid).r[j]?.tot||0)/1300)*100)}%"></i>`).join('')}</div></div>`}).join('')}</div>
   <div class="finbtns">${canWrite()?'<button class="btn big" id="rematch">Rematch</button>':''}<button class="big" id="tolobby">Back to lobby</button></div>`;
   $('#fincard').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.id==='rematch'){const ps2=m.players.filter(p=>p.pid===S.me.pid||online(p.pid)||!S.room);S.set={...m.settings};startMatch(ps2.map(p=>({pid:p.pid,name:p.pid===S.me.pid?(S.me.name||p.name):p.name,color:p.pid===S.me.pid?S.me.color:p.color})))}
+    if(b.id==='rematch'){S.set={...m.settings};const lp=lobbyPlayers(),ids=new Set(lp.map(p=>p.pid)),ps2=[...lp,...(S.room?[]:m.players.filter(p=>!ids.has(p.pid)))];startMatch(ps2.map(p=>({pid:p.pid,name:p.pid===S.me.pid?(S.me.name||p.name):p.name,color:p.pid===S.me.pid?S.me.color:p.color})))}
     if(b.id==='tolobby'){S.dismissed=m.id;LS.set('dismissed',m.id);render()}};
 }
 
@@ -648,7 +651,7 @@ function onPhase(ph){
   const m=S.match;if(!m||!ph){resetZoom();return}const i=m.round;
   if(ph==='place'){resetZoom();S.guess=S.local.draft&&S.local.draft.i===i?S.local.draft.g:null;if(!S.local.st[i]&&isPlayer()){S.local.st[i]=Date.now();saveLocal()}}
   if(ph==='bonus'&&!S.local.bst[i]){S.local.bst[i]=Date.now();saveLocal()}
-  if(ph==='reveal')fitReveal();
+  if(ph==='reveal'){fitReveal();S.revealAt=Date.now()}
   pkey='';
 }
 function render(){
