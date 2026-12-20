@@ -28,14 +28,14 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visi
 #scores{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
 .sc{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:99px;background:var(--line);font-weight:800;font-size:14px;white-space:nowrap}
 .sc b{font:600 17px Fredoka,sans-serif}
-#quit{min-height:36px;font-size:14px}
+#quit{min-height:36px;font-size:14px}#snd{min-height:36px;width:40px;padding:0;font-size:17px;flex:none;background:transparent}#snd[aria-pressed=false]{opacity:.6}
 .sc .nm{max-width:9em;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){.logo span,#rpill{display:none}.sc .nm{max-width:4.5em}.sc{padding:4px 8px}#quit{padding:0 10px}}
+@media(max-width:600px){#netpill.ok{font-size:0;padding:0;width:12px;height:12px;flex:none;background:var(--good)}.logo span,#rpill{display:none}.sc .nm{max-width:4.5em}.sc{padding:4px 8px}#quit{padding:0 10px}}
 </style>
 <div id="app">
 <header class="bar">
   <div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b7fd6"/><path d="M9 9c3 1 4 4 7 3s2 5 5 6-1 6-4 6-2-4-5-5-5-5-3-10z" fill="#ffd76a"/><circle cx="23" cy="9" r="3.2" fill="#ff4d6d" stroke="#fff" stroke-width="1.4"/></svg><span>Atlas Duel</span></div>
-  <span id="rpill" hidden></span><div id="scores"></div><span id="netpill">Connecting…</span><button id="quit" hidden>End match</button>
+  <span id="rpill" hidden></span><div id="scores"></div><span id="netpill">Connecting…</span><button id="snd" aria-pressed="true" aria-label="Sound on" title="Sound on">🔊</button><button id="quit" hidden>End match</button>
 </header>
 
 <style>
@@ -58,7 +58,9 @@ path{vector-effect:non-scaling-stroke}#map .marks,#map .truth,#map .ghost{pointe
 .fl{position:absolute;bottom:40px;display:flex;flex-direction:column;align-items:center;animation:up 2.4s ease-out forwards}
 .fl b{font-size:48px;line-height:1}.fl span{font-size:12px;font-weight:800;color:#fff;background:var(--c);border-radius:99px;padding:1px 8px}
 @keyframes up{0%{transform:translateY(20px) scale(.6);opacity:0}15%{transform:none;opacity:1}100%{transform:translateY(-55vh);opacity:0}}
-#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#0e1b2d;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;width:max-content;max-width:min(90%,420px);text-align:center;pointer-events:none}
+#netbanner{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;background:var(--hot);color:#fff;font-weight:800;font-size:14px;padding:8px 14px;border-radius:12px;width:max-content;max-width:min(92%,440px);text-align:center;box-shadow:0 4px 14px #0004;pointer-events:none}
+.sc.off{opacity:.45}.sc.off .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+#toast{z-index:6;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#0e1b2d;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;width:max-content;max-width:min(90%,420px);text-align:center;pointer-events:none}
 @media(max-width:820px){#main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 40%}#maphint{font-size:12px}}
 @media(pointer:coarse){#zoomctl{left:auto;right:10px;bottom:10px}}
 </style>
@@ -68,6 +70,7 @@ path{vector-effect:non-scaling-stroke}#map .marks,#map .truth,#map .ghost{pointe
   <div id="maphint" hidden></div>
   <div id="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zre" aria-label="Show whole world" style="font-size:16px">⤢</button></div>
   <div id="floats"></div>
+  <div id="netbanner" role="status" hidden></div>
   <div id="toast" hidden></div>
 </section>
 
@@ -82,6 +85,7 @@ path{vector-effect:non-scaling-stroke}#map .marks,#map .truth,#map .ghost{pointe
 .capname{font:600 clamp(28px,4.4vw,42px)/1.05 Fredoka,sans-serif;color:#fff;text-align:center}
 .capname small{display:block;font:800 13px Nunito,sans-serif;opacity:.8;margin-bottom:8px;text-transform:none}
 .how{margin:0;color:var(--mute);font-size:15px}
+.named{font:600 26px/1.1 Fredoka,sans-serif;background:light-dark(#e6f7ef,#0f3326);color:var(--good);border-radius:14px;padding:10px 14px}.named b{font-weight:600;color:var(--ink)}
 .timer{display:flex;align-items:center;gap:10px}.timer i{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden;position:relative}
 .timer i::after{content:"";position:absolute;inset:0;width:var(--w,100%);background:var(--hot);border-radius:99px}
 .timer b{font:600 20px Fredoka,sans-serif;width:2.2em;text-align:right}
@@ -103,7 +107,7 @@ path{vector-effect:non-scaling-stroke}#map .marks,#map .truth,#map .ghost{pointe
 .rr.win{outline:3px solid var(--c)}
 @media(max-width:820px){#panel{border-left:0;border-top:1px solid var(--line);gap:10px;padding:12px}.clue{height:clamp(84px,13dvh,120px);padding:10px}.rev img{width:64px}.rev h2{font-size:24px}.hide-m{display:none}
   .opts.flags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.opts.flags .opt{padding:5px;min-height:56px}.opt.cap{min-height:52px;font-size:16px}.rr{padding:8px 10px}.rr .pt{font-size:21px}}
-@media(pointer:coarse){#quit{min-height:44px}}
+@media(pointer:coarse){#quit,#snd{min-height:44px}#snd{width:44px}}
 </style>
 <aside id="panel"></aside>
 
@@ -137,18 +141,17 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
 #code{flex:1 1 130px;width:100%;font:600 24px Fredoka,sans-serif;letter-spacing:.14em;text-transform:uppercase;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
 #code::placeholder{letter-spacing:.05em;text-transform:none;color:var(--mute)}
 #joinb{min-height:54px;padding:0 24px;font-size:18px}
-#homemsg{margin:0;font-weight:800}#homemsg:empty{display:none}#homemsg.bad{color:var(--hot)}
+#homemsg{margin:0;font-weight:800}#homemsg:empty,#netmsg:empty{display:none}#homemsg.bad{color:var(--hot)}
 .pl .hb{font-size:11px;font-weight:800;background:var(--hot);color:#fff;border-radius:99px;padding:1px 7px;line-height:1.5}
 .seg button:disabled{opacity:1;cursor:default}.seg.ro button:not([aria-pressed=true]){opacity:.5}
 </style>
 <div id="home" class="ov" hidden>
   <div class="card">
     <h1>Atlas Duel</h1>
-    <p class="lead">A country shows up: its shape, its flag or its capital. Drop it where it belongs on the globe. Closest guess takes the points.</p>
-    <ol class="steps"><li><b>Place it</b>Tap the map. Up to 1000 pts for nailing it.</li><li><b>Bonus</b>Pick its flag or capital for +200.</li><li><b>Be quick</b>Speed adds up to +100.</li></ol>
+    <p class="lead">Drop each country on the map. Closest wins.</p>
     <div class="choose">
-      <div class="box"><span class="lbl">Host a game</span><p class="muted">Get a room code to share with up to 7 friends.</p><button class="btn big" id="create">Create a room</button></div>
-      <form class="box" id="joinf" novalidate><label for="code">Join a friend's room</label><p class="muted">Type the code your host gave you.</p><div class="namerow"><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Room code"><button class="btn" id="joinb" type="submit">Join</button></div></form>
+      <div class="box"><span class="lbl">Host</span><button class="btn big" id="create">Create a room</button></div>
+      <form class="box" id="joinf" novalidate><label for="code">Join</label><div class="namerow"><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Code"><button class="btn" id="joinb" type="submit">Join</button></div></form>
     </div>
     <p id="homemsg" role="status" aria-live="polite"></p>
   </div>
@@ -156,11 +159,9 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
 <div id="lobby" class="ov" hidden>
   <div class="card">
     <h1>Atlas Duel</h1>
-    <p class="lead">A country shows up: its shape, its flag or its capital. Drop it where it belongs on the globe. Closest guess takes the points.</p>
-    <ol class="steps"><li><b>Place it</b>Tap the map. Up to 1000 pts for nailing it.</li><li><b>Bonus</b>Pick its flag or capital for +200.</li><li><b>Be quick</b>Speed adds up to +100.</li></ol>
-    <div class="invite"><div class="roomrow"><div><span class="lbl">Room code</span><b class="rcode" id="rcode"></b></div><div class="rbtns"><button class="btn" id="copy">Copy link</button><button id="leave">Leave room</button></div></div><input id="inv" readonly aria-label="Invite link"><p id="netmsg" class="muted" style="margin:6px 0 0;font-weight:700"></p></div>
+    <div class="invite"><div class="roomrow"><div><span class="lbl">Room code</span><b class="rcode" id="rcode"></b></div><div class="rbtns"><button class="btn" id="copy">Copy link</button><button id="leave">Leave room</button></div></div><input id="inv" readonly aria-label="Invite link" hidden><p id="netmsg" class="muted" style="margin:6px 0 0;font-weight:700"></p></div>
     <div><label for="nm">Your name</label><div class="namerow"><input id="nm" maxlength="16" autocomplete="nickname" placeholder="Type your name"><div id="cols"></div></div></div>
-    <div><span class="lbl">Players here</span><div id="plist"></div><p id="hint" class="muted" style="margin:8px 0 0"></p></div>
+    <div><span class="lbl">Players</span><div id="plist"></div><p id="hint" class="muted" style="margin:8px 0 0"></p></div>
     <div class="sets" id="sets"></div>
     <div class="startbar"><button class="btn big" id="start" disabled>Start the duel</button>
     <p id="loadmsg" class="muted" style="margin:0"></p></div>
@@ -259,7 +260,7 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
   const sendTo = (c, m) => { try { c.open && c.send(m) } catch (e) {} };
   const toAll = (m, except) => conns.forEach(c => c !== except && sendTo(c, m));
   function dump() { return Object.fromEntries(store); }
-  function mergeIn(obj) { for (const [p, e] of Object.entries(obj || {})) { const cur = store.get(p); if (e && (!cur || (+e.ts || 0) > (+cur.ts || 0))) put(p, e.d, e.ts); } }
+  function mergeIn(obj) { for (const [p, e] of Object.entries(obj || {})) { const cur = store.get(p); if (p.startsWith('match/') && cur && cur.d != null) continue; if (e && (!cur || (+e.ts || 0) > (+cur.ts || 0))) put(p, e.d, e.ts); } }
 
   function onMsg(m, c) {
     if (!m || typeof m !== 'object') return;
@@ -292,24 +293,45 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
     const r = room; teardown(); mode = 'idle'; canClaim = false; setRoom(''); setUrl('');
     lastErr = { kind, room: r }; settle(Object.assign(new Error(kind), { code: kind, room: r })); setStatus(kind);
   }
+  function dropGuest(c) {
+    if (!conns.includes(c)) return;
+    conns = conns.filter(x => x !== c);
+    for (const [l, v] of [...pres]) if (v.conn === c) { pres.delete(l); toAll({ t: 'gone', peer: l }); }
+    firePeers(); setStatus();
+  }
+  // The host went away. Wait a few seconds before taking over, so a host who only reloaded gets the room back first.
+  function lostHost() { hostConn = null; pres.clear(); firePeers(); retry(4000 + Math.random() * 3000); }
   function wire(c, asHost, g) {
     c.on('open', () => {
       if (g !== gen) return;
+      c._seen = Date.now();
       if (asHost) { conns.push(c); setStatus('online'); }
-      else { hostConn = c; sendTo(c, { t: 'hello', store: dump(), pres: myPres, peer: label }); entered(); }
+      else { hostConn = c; lastHostMsg = Date.now(); sendTo(c, { t: 'hello', store: dump(), pres: myPres, peer: label }); entered(); }
     });
-    c.on('data', m => g === gen && onMsg(m, c));
+    c.on('data', m => { if (g !== gen) return; c._seen = Date.now(); if (!asHost) lastHostMsg = c._seen; onMsg(m, c); });
     c.on('close', () => {
       if (g !== gen) return;
-      if (asHost) {
-        conns = conns.filter(x => x !== c);
-        for (const [l, v] of [...pres]) if (v.conn === c) { pres.delete(l); toAll({ t: 'gone', peer: l }); }
-        firePeers(); setStatus();
-      // The host went away. Wait a few seconds before taking over, so a host who only reloaded gets the room back first.
-      } else { hostConn = null; pres.clear(); firePeers(); retry(4000 + Math.random() * 3000); }
+      if (asHost) dropGuest(c);
+      else if (hostConn === c) lostHost();
     });
     c.on('error', () => {});
   }
+  /* Heartbeat. WebRTC can take 30 s or more to notice a dead link (a phone that locked, Wi-Fi that dropped),
+     so host and guests ping every 3 s and give up on a side that has been silent for 12 s. */
+  const HB_MS = 3000, HB_DEAD = 12000;
+  let lastHostMsg = 0, hbLast = Date.now();
+  setInterval(() => {
+    const now = Date.now(), slept = now - hbLast > HB_MS * 2.5; hbLast = now;
+    // If our own timers were paused (the tab was asleep), the silence was ours: give the others 5 s to answer before judging them.
+    const floor = now - HB_DEAD + 5000;
+    if (isHost) {
+      for (const c of [...conns]) { if (slept) c._seen = Math.max(c._seen || 0, floor);
+        if (now - (c._seen || now) > HB_DEAD) { dropGuest(c); try { c.close() } catch (e) {} } else sendTo(c, { t: 'hb' }); }
+    } else if (hostConn) {
+      if (slept) lastHostMsg = Math.max(lastHostMsg, floor);
+      if (now - lastHostMsg > HB_DEAD) { const c = hostConn; lostHost(); try { c.close() } catch (e) {} } else sendTo(hostConn, { t: 'hb' });
+    }
+  }, HB_MS);
   function retry(ms) {
     clearTimeout(retryT); setStatus('connecting');
     retryT = setTimeout(() => { try { peer && peer.destroy() } catch (e) {} canClaim ? claim() : join(); }, ms ?? (1500 + Math.random() * 2000));
@@ -399,7 +421,7 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
     presence: async patch => { myPres = Object.freeze({ ...myPres, ...patch }); for (const k in patch) if (patch[k] === null) { const o = { ...myPres }; delete o[k]; myPres = Object.freeze(o); }
       const m = { t: 'p', peer: label, p: myPres }; if (isHost) toAll(m); else if (hostConn) sendTo(hostConn, m); firePeers(); },
     peers, onPeers: f => { peerL.add(f); firePeers(); return () => peerL.delete(f); },
-    emit: async () => {}, on: () => () => {}, connected: () => isHost || !!hostConn,
+    emit: async () => {}, on: () => () => {}, connected: () => isHost ? (conns.length > 0 || !!(peer && peer.open && !peer.disconnected)) : !!hostConn,
   };
   const user = { id: async () => pid, can: async () => true, canEdit: async () => true, isOwner: async () => true };
   const api = {
@@ -416,7 +438,7 @@ label,.lbl{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
   };
   window.NET = api;
   window.claude = { use: async n => ({ db, room: roomApi, user }[n] || null) };
-  const bye = () => { try { peer && peer.destroy() } catch (e) {} };
+  const bye = () => { clearTimeout(saveT); if (SKEY) LSS(SKEY, Object.fromEntries(store)); try { peer && peer.destroy() } catch (e) {} };
   addEventListener('pagehide', bye); addEventListener('beforeunload', bye);
 
   // Opened with ?room=CODE: rejoin a room we host or were in, otherwise join it (never create it).
@@ -446,13 +468,42 @@ const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#64748b';
 const safeName=n=>String(n||'Player').slice(0,16);
 const safeId=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,180);
 
+/* ---------- sound: small synthesized blips, no audio files. The speaker button in the header mutes them. ---------- */
+const SFX=(()=>{
+  let ac=null,out=null,on=LS.get('sound',true)!==false;
+  function ctx(){
+    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C();out=ac.createGain();out.gain.value=.9;out.connect(ac.destination)}catch(e){return null}}
+    if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+  // Browsers only allow sound after the first tap or key press, so the audio starts there.
+  for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{if(on)ctx()},{passive:true,capture:true});
+  function tone(f,at,dur,o={}){const t=ac.currentTime+at,osc=ac.createOscillator(),g=ac.createGain();
+    osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.12,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    osc.connect(g);g.connect(out);osc.start(t);osc.stop(t+dur+.03)}
+  const FX={
+    tap:()=>tone(620,0,.08,{type:'triangle',vol:.14,to:900}),
+    lock:()=>{tone(520,0,.09,{type:'triangle',vol:.14});tone(780,.08,.14,{type:'triangle',vol:.14})},
+    snap:()=>{tone(160,0,.1,{type:'square',vol:.06,to:80});tone(1250,.03,.08,{type:'triangle',vol:.1});tone(1660,.1,.16,{vol:.08})},
+    good:()=>{tone(660,0,.1,{vol:.12});tone(880,.09,.1,{vol:.12});tone(1320,.18,.28,{vol:.12})},
+    bad:()=>tone(240,0,.22,{type:'sawtooth',vol:.045,to:140}),
+    tick:()=>tone(1100,0,.035,{type:'square',vol:.03}),
+    round:()=>tone(440,0,.16,{vol:.08,to:700}),
+    reveal:()=>{tone(523,0,.12,{vol:.1});tone(659,.1,.12,{vol:.1});tone(784,.2,.3,{vol:.1})},
+    win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,k*.12,k===3?.5:.18,{vol:.11})),
+    pop:()=>tone(880,0,.06,{vol:.06,to:1400}),
+    join:()=>{tone(700,0,.07,{vol:.07});tone(1050,.07,.1,{vol:.07})},
+  };
+  return{play(n){if(!on||document.hidden||!FX[n])return;const a=ctx();if(!a||a.state!=='running')return;try{FX[n]()}catch(e){}},
+    get on(){return on},set on(v){on=!!v;LS.set('sound',on);if(on)ctx()}};
+})();
+
 const S={
   me:{pid:LS.get('pid',null)||('p'+Math.random().toString(36).slice(2,10)),name:LS.get('name',''),color:LS.get('color',COLORS[Math.floor(Math.random()*5)])},
   set:Object.assign({n:10,region:'World',level:'normal',clues:'mixed'},LS.get('set',{})),
   db:null,room:null,user:null,canWrite:null,
   match:null,matchLoaded:false,ansDb:{},seats:{},peers:[],
   local:{mid:null,r:{},ready:-1,st:{},bst:{},draft:null},
-  force:{rev:{},next:{}},guess:null,k:1,dismissed:LS.get('dismissed',null),lastReact:{},adv:null
+  force:{rev:{},next:{}},offSince:{},guess:null,k:1,dismissed:LS.get('dismissed',null),lastReact:{},adv:null
 };
 LS.set('pid',S.me.pid);
 
@@ -486,6 +537,10 @@ function makeRounds(set){
 
 /* ---------- match helpers ---------- */
 const isPlayer=()=>!!S.match?.players?.some(p=>p.pid===S.me.pid);
+// On Easy a shape round lets you aim with the shape itself, at its real size. On Normal and Hard you drop a pin,
+// because a true-size outline on the map gives the country away (tiny island or huge country). The reveal shows shapes on every level.
+const sizeShown=()=>(S.match?.settings?.level||'normal')==='easy';
+const aimShape=rd=>rd.t==='shape'&&sizeShown();
 const online=pid=>S.peers.some(p=>p.presence?.pid===pid);
 function ansOf(pid){
   const m=S.match;if(!m)return{r:{},ready:-1};
@@ -496,16 +551,27 @@ function ansOf(pid){
     for(const k in g.r){const x=g.r[k],y=out.r[k];if(x&&(!y||(x.d&&!y.d)||(x.lk&&!y.lk)))out.r[k]=x}out.ready=Math.max(out.ready,+g.ready||-1)}
   return out;
 }
+/* Dropped players. Someone offline for OFF_GRACE stops holding up the round; we only judge that while we are connected
+   ourselves, and the clock restarts each time we (re)connect. A round also ends for everyone ROUND_GRACE seconds after
+   the longest a connected player could take, so a frozen phone that still looks online can't stall it either. */
+const OFF_GRACE=8000,ROUND_GRACE=6;
+const linked=()=>!!S.room?.connected();
+const gone=pid=>pid!==S.me.pid&&linked()&&!online(pid)&&Date.now()-(S.offSince[pid]||Date.now())>OFF_GRACE;
+function trackOffline(){const m=S.match,now=Date.now();if(!m?.players)return;for(const p of m.players){if(p.pid===S.me.pid)continue;if(online(p.pid))delete S.offSince[p.pid];else if(!S.offSince[p.pid])S.offSince[p.pid]=now}}
+const roundOver=m=>+m.rt>0&&Date.now()>+m.rt+(PLACE_S+BONUS_S+ROUND_GRACE)*1000;
 function phase(){
   const m=S.match;if(!m||m.status!=='playing'||!m.rounds)return null;
   const i=m.round;
   if(isPlayer()){const a=S.local.r[i];if(!a||!a.lk)return'place';if(!a.d)return'bonus'}
-  const all=m.players.every(p=>ansOf(p.pid).r[i]?.d);
-  if(all||S.force.rev[m.id+':'+i])return'reveal';
+  const k=m.id+':'+i;if(S.force.rev[k])return'reveal';
+  // Once shown, a reveal stays: a dropped player who comes back late must not flip everyone back to waiting.
+  if(m.players.every(p=>ansOf(p.pid).r[i]?.d||gone(p.pid))||roundOver(m)){S.force.rev[k]=1;return'reveal'}
   return isPlayer()?'wait':'watch';
 }
+// The last round that counts: all of them, or for a match ended early, the last one revealed.
+const lastRound=m=>m.status==='ended'&&m.end?Math.min(+m.end.r,m.rounds.length-1):m.rounds.length-1;
 function totals(upto){const m=S.match,out={};for(const p of m.players){const a=ansOf(p.pid);let t=0;for(let j=0;j<=upto;j++)t+=+(a.r[j]?.tot)||0;out[p.pid]=t}return out}
-function shownTotals(){const m=S.match;if(!m)return{};if(m.status!=='playing')return totals(m.rounds.length-1);return totals(phase()==='reveal'?m.round:m.round-1)}
+function shownTotals(){const m=S.match;if(!m)return{};if(m.status!=='playing')return totals(lastRound(m));return totals(phase()==='reveal'?m.round:m.round-1)}
 
 /* ---------- writes ---------- */
 const canWrite=()=>!S.db||S.canWrite!==false;
@@ -569,7 +635,7 @@ function guessXY(){return d3.zoomTransform(svg.node()).apply(proj(S.guess))}
 function grabGuess(e){
   if(!canPlace()||!S.guess)return false;const p=d3.pointer(e,svg.node()),g=guessXY();
   if(Math.hypot(p[0]-g[0],p[1]-g[1])<(e.pointerType==='mouse'?16:40))return true;
-  const rd=S.match.rounds[S.match.round];if(rd.t!=='shape')return false;
+  const rd=S.match.rounds[S.match.round];if(!aimShape(rd))return false;
   const c=BY[rd.c],geo=moveGeo(geoOf(c),c.ct,S.guess),[[x0,y0],[x1,y1]]=path.bounds(geo);
   if((x1-x0)*(y1-y0)*S.k*S.k>.35*MW*MH)return false; // a shape filling the view would leave nowhere to pan from
   const ll=llAtXY(p);return!!ll&&d3.geoContains(geo,ll);
@@ -597,19 +663,20 @@ function drawBorders(force){const on=!(S.match&&S.match.status==='playing'&&S.ma
 function resetZoom(){svg&&svg.transition().duration(500).call(zoom.transform,S.home||d3.zoomIdentity)}
 function llAt(e){return llAtXY(d3.pointer(e,svg.node()))}
 function canPlace(){return phase()==='place'&&isPlayer()}
-function tapAt(e){if(!canPlace())return;const ll=llAt(e);if(!ll)return;S.guess=[+ll[0].toFixed(3),+ll[1].toFixed(3)];S.local.draft={i:S.match.round,g:S.guess};saveLocal();zg.select('.ghost').attr('d',null);drawMarks();const b=$('#lock');if(b)b.disabled=false;buzz(8);renderGame()}
+function tapAt(e){if(!canPlace())return;const ll=llAt(e);if(!ll)return;S.guess=[+ll[0].toFixed(3),+ll[1].toFixed(3)];S.local.draft={i:S.match.round,g:S.guess};saveLocal();zg.select('.ghost').attr('d',null);drawMarks();const b=$('#lock');if(b)b.disabled=false;buzz(8);SFX.play('tap');renderGame()}
 function hoverAt(e){const gh=zg.select('.ghost'),node=svg.node();if(!canPlace()){gh.attr('d',null);return}
-  if(S.guess&&grabGuess(e)){gh.attr('d',null);node.style.cursor='grab';return}node.style.cursor='';const rd=S.match.rounds[S.match.round];if(rd.t!=='shape'){gh.attr('d',null);return}const ll=llAt(e);if(!ll){gh.attr('d',null);return}const c=BY[rd.c];gh.style('--c',S.me.color).attr('d',path(moveGeo(geoOf(c),c.ct,ll)))}
+  if(S.guess&&grabGuess(e)){gh.attr('d',null);node.style.cursor='grab';return}node.style.cursor='';const rd=S.match.rounds[S.match.round];if(!aimShape(rd)){gh.attr('d',null);return}const ll=llAt(e);if(!ll){gh.attr('d',null);return}const c=BY[rd.c];gh.style('--c',S.me.color).attr('d',path(moveGeo(geoOf(c),c.ct,ll)))}
 function drawMarks(){
   if(!zg||!proj)return;const g=zg.select('.marks'),t=zg.select('.truth');g.selectAll('*').remove();t.selectAll('*').remove();
   const m=S.match,ph=phase();if(ph!=='place')zg.select('.ghost').attr('d',null);if(!m||!ph)return;const i=m.round,rd=m.rounds[i],c=BY[rd.c];if(!c)return;const list=[];
   if(ph==='reveal'){t.append('path').attr('class','tshape').attr('d',path(FEAT[c.n3]));if(c.ma<40000){const p=proj(c.ct);t.append('circle').attr('class','tring pin').attr('cx',p[0]).attr('cy',p[1]).attr('data-r',18)}
     for(const pl of m.players){const a=ansOf(pl.pid).r[i];if(a&&Array.isArray(a.g))list.push({g:a.g,c:safeColor(pl.color),line:1})}}
   else if(isPlayer()){const g0=S.local.r[i]?.g||S.guess;if(g0)list.push({g:g0,c:S.me.color,mine:1})}
+  const shp=rd.t==='shape'&&(ph==='reveal'||sizeShown());
   for(const it of list){
-    if(rd.t==='shape')g.append('path').attr('class','gshape').classed('mine',!!it.mine).style('--c',it.c).attr('d',path(moveGeo(geoOf(c),c.ct,it.g)));
+    if(shp)g.append('path').attr('class','gshape').classed('mine',!!it.mine).style('--c',it.c).attr('d',path(moveGeo(geoOf(c),c.ct,it.g)));
     if(it.line)g.append('path').attr('class','gline').style('--c',it.c).attr('d',path({type:'LineString',coordinates:[it.g,c.ct]}));
-    const p=proj(it.g);if(p)g.append('circle').attr('class','pin').classed('mine',!!it.mine).style('--c',it.c).attr('cx',p[0]).attr('cy',p[1]).attr('data-r',rd.t==='shape'?4:TOUCH?9:7); // on shape rounds the shape is what you aim with; a big pin would hide small countries
+    const p=proj(it.g);if(p)g.append('circle').attr('class','pin').classed('mine',!!it.mine).style('--c',it.c).attr('cx',p[0]).attr('cy',p[1]).attr('data-r',shp?4:TOUCH?9:7); // on shape rounds the shape is what you aim with; a big pin would hide small countries
   }
   sizeMarks();if(S.snapA)snapStep(false);
 }
@@ -634,17 +701,24 @@ function renderHeader(view){
   const m=S.match,inG=view==='game'||view==='final';
   $('#rpill').hidden=view!=='game';if(view==='game')$('#rpill').textContent=`Round ${m.round+1} / ${m.rounds.length}`;
   const tot=inG?shownTotals():{};
-  $('#scores').innerHTML=inG?m.players.map(p=>`<span class="sc" style="--c:${safeColor(p.color)}" title="${esc(safeName(p.name))}"><i class="dot"></i><span class="nm">${esc(safeName(p.name))}</span> <b>${tot[p.pid]||0}</b></span>`).join(''):'';
-  $('#quit').hidden=!(view==='game'&&canWrite()&&amHost());if(!quitArm)$('#quit').textContent=innerWidth<600?'End':'End match';
+  // Players who dropped out stay on the scoreboard, faded.
+  $('#scores').innerHTML=inG?m.players.map(p=>{const off=view==='game'&&p.pid!==S.me.pid&&linked()&&!online(p.pid);return`<span class="sc${off?' off':''}" style="--c:${safeColor(p.color)}" title="${esc(safeName(p.name))}${off?' (offline)':''}"><i class="dot"></i><span class="nm">${esc(safeName(p.name))}</span> <b>${tot[p.pid]||0}</b></span>`}).join(''):'';
+  // The host ends the match for everyone; anyone else can leave it.
+  $('#quit').hidden=!(view==='game'&&canWrite());if(!quitArm)$('#quit').textContent=amHost()?(innerWidth<600?'End':'End match'):'Leave';
+  const nb=$('#netbanner'),lost=(view==='game'||view==='final')&&!linked()&&S.match?.players?.length>1;nb.hidden=!lost;
+  if(lost)nb.textContent=NET.status().state==='noserver'?"Can't reach the server. Retrying… your answers are kept.":'Connection lost. Reconnecting… your answers are kept.';
 }
 
 /* ---------- lobby ---------- */
 const SETS=[['n','Rounds',[[5,'5'],[10,'10'],[15,'15']]],['region','Region',[['World','World'],['Europe','Europe'],['Asia','Asia'],['Africa','Africa'],['Americas','Americas'],['Oceania','Oceania']]],['level','Difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']]],['clues','Clues',[['mixed','Shapes, flags & capitals'],['shape','Shapes only']]]];
+const LVHINT={easy:'Big countries · borders · real-size shapes · name shown after you place',normal:'Most countries · borders · pin only',hard:'Every country · no borders · pin only'};
 function buildLobby(){
+  const paintSnd=()=>{const b=$('#snd');b.textContent=SFX.on?'🔊':'🔇';b.setAttribute('aria-pressed',SFX.on);b.title=b.ariaLabel=SFX.on?'Sound on':'Sound off'};
+  $('#snd').onclick=()=>{SFX.on=!SFX.on;paintSnd();SFX.play('tap')};paintSnd();
   $('#cols').innerHTML=COLORS.map(c=>`<button style="--c:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('');
   $('#cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.me.color=b.dataset.c;LS.set('color',S.me.color);saveSeat();renderLobby();pushPresence()};
   $('#sets').innerHTML=SETS.map(([k,l,o])=>`<div><span class="lbl">${l}</span><div class="seg" data-k="${k}">${o.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')+
-    `<p class="muted" style="margin:0;font-size:14px;grid-column:1/-1">Easy: big countries, borders shown. Hard: every country, no borders.</p>`;
+    `<p class="muted" id="lvhint" style="margin:0;font-size:14px;grid-column:1/-1"></p>`;
   $('#sets').onclick=e=>{const b=e.target.closest('button');if(!b||!amHost())return;const k=b.parentElement.dataset.k;S.set[k]=k==='n'?+b.dataset.v:b.dataset.v;LS.set('set',S.set);renderLobby();pushPresence()};
   const nm=$('#nm');nm.value=S.me.name;
   nm.oninput=()=>{S.me.name=nm.value.trim().slice(0,16);LS.set('name',S.me.name);renderLobby();pushPresence()};
@@ -654,12 +728,13 @@ function buildLobby(){
   const share=TOUCH&&!!navigator.share,cl=share?'Share link':'Copy link';$('#copy').textContent=cl;
   $('#copy').onclick=async()=>{const b=$('#copy'),url=NET.link();
     if(share){try{await navigator.share({title:'Atlas Duel',text:`Join my Atlas Duel room: ${NET.code()}`,url});return}catch(e){if(e?.name==='AbortError')return}}
-    try{await navigator.clipboard.writeText(url);b.textContent='Copied!'}catch(e){$('#inv').select();b.textContent='Press Ctrl+C'}setTimeout(()=>b.textContent=cl,2000)};
+    try{await navigator.clipboard.writeText(url);b.textContent='Copied!'}catch(e){$('#inv').hidden=false;$('#inv').select();b.textContent='Press Ctrl+C'}setTimeout(()=>b.textContent=cl,2000)};
   $('#leave').onclick=()=>NET.leave();
   NET.onStatus(s=>{const pill=$('#netpill'),msg=$('#netmsg');
     const t=s.state==='online'?(s.host?'Hosting':'Connected'):s.state==='noserver'?'Matchmaking down, retrying…':s.state==='offline'?'Offline':'Connecting…';
     pill.textContent=t;pill.className=s.state==='online'?'ok':s.state==='connecting'||s.state==='idle'?'':'bad';
-    msg.textContent=s.state==='online'?(s.host?(s.friends?`You're the host. ${s.friends} ${s.friends===1?'friend':'friends'} connected.`:"You're the host. Send your friends the code or the link."):"You're in. The host picks the settings and starts the duel."):s.state==='noserver'?"Can't reach the matchmaking server. Check your connection; retrying.":s.state==='offline'?'The network library did not load. Reload the page.':'Connecting to the room…';
+    msg.textContent=s.state==='online'?(s.host&&!s.friends?'Send friends the code.':''):s.state==='noserver'?"Can't reach the server. Retrying…":s.state==='offline'?'Network failed to load. Reload the page.':'Connecting…';
+    if(s.state==='online'&&S.lastNet!=='online'){S.offSince={};trackOffline()}S.lastNet=s.state;
     render()});
   $('#start').onclick=()=>{if(!amHost())return;if(!S.me.name){nm.scrollIntoView({block:'center',behavior:'smooth'});nm.focus({preventScroll:true});return}saveSeat();startMatch(lobbyPlayers().map(p=>({pid:p.pid,name:p.name,color:p.color})))};
 }
@@ -674,15 +749,17 @@ function renderLobby(){
   // Guests see the host's settings, read-only.
   const host=amHost(),hp=hostPres(),sv=host?S.set:(hp&&hp.set&&typeof hp.set==='object'?hp.set:null);
   document.querySelectorAll('#sets .seg').forEach(s=>{s.classList.toggle('ro',!host);s.querySelectorAll('button').forEach(b=>{b.disabled=!host;b.setAttribute('aria-pressed',!!sv&&String(sv[s.dataset.k])===b.dataset.v)})});
+  $('#lvhint').textContent=sv?LVHINT[sv.level]||'':'';
   $('#rcode').textContent=NET.code();const lk=NET.link();if($('#inv').value!==lk)$('#inv').value=lk;
   const ps=lobbyPlayers(),isOn=NET.status().state==='online';
+  if(S.lobbyN!=null&&ps.length>S.lobbyN)SFX.play('join');S.lobbyN=ps.length;
   $('#plist').innerHTML=ps.map(p=>`<span class="pl" style="--c:${p.color}"><i class="dot"></i>${esc(p.name)}${p.me?' <small>you</small>':''}${p.host?' <span class="hb">host</span>':''}${p.on&&!p.me?'<i class="on" title="Online"></i>':''}</span>`).join('');
-  $('#hint').textContent=!isOn?'':ps.length<2?(host?'Waiting for friends to join. Or practise solo while you wait.':'Waiting for the host to type a name.'):ps.length>MAXP?`${ps.length} here. The first ${MAXP} play, the rest watch and join the next match.`:host?`${ps.length} players ready. Press start when everyone's in.`:`${ps.length} players ready. The host starts the duel.`;
+  $('#hint').textContent=isOn&&ps.length>MAXP?`First ${MAXP} play, the rest watch.`:'';$('#hint').hidden=!$('#hint').textContent;
   const st=$('#start');
   if(!host){const hn=hp&&hp.name?safeName(hp.name):'the host';st.textContent=!isOn?'Connecting to the room…':`Waiting for ${hn} to start`;st.disabled=true}
   // Stays tappable without a name: tapping it then jumps to the name box instead of doing nothing.
   else{st.textContent=!S.me.name?'Type your name to play':ps.length<2?'Practise solo':'Start the duel';st.disabled=!WORLD||!canWrite()}
-  $('#loadmsg').textContent=!WORLD?'Loading the map…':!host&&isOn&&!S.me.name?'Type your name so you are in the next match.':'';
+  $('#loadmsg').textContent=!WORLD?'Loading the map…':!host&&isOn&&!S.me.name?'Type your name to play.':'';
 }
 /* ---------- home: create or join a room ---------- */
 let homeAct='',homeNote='';
@@ -709,7 +786,7 @@ function renderHome(){
 function startMatch(players){
   players=players.slice(0,MAXP);const used=new Set();players=players.map(p=>{let c=safeColor(p.color);if(used.has(c))c=COLORS.find(x=>!used.has(x))||c;used.add(c);return{...p,color:c}});
   const set={...S.set};const rounds=makeRounds(set);
-  const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'playing',at:Date.now(),by:S.me.pid,settings:set,players,rounds,round:0};
+  const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'playing',at:Date.now(),rt:Date.now(),by:S.me.pid,settings:set,players,rounds,round:0};
   writeMatch(m);
 }
 
@@ -719,7 +796,7 @@ function renderGame(){
   const m=S.match,i=m.round,rd=m.rounds[i],c=BY[rd.c],ph=phase(),P=$('#panel');
   const key=[m.id,i,ph,!!FLAGS].join(':');
   const hint=$('#maphint');hint.hidden=ph!=='place'||!isPlayer();
-  if(!hint.hidden)hint.textContent=S.guess?(TOUCH?`Drag the ${rd.t==='shape'?'shape':'pin'} to fine-tune · pinch to zoom`:`Drag the ${rd.t==='shape'?'shape':'pin'} to fine-tune · scroll to zoom`):rd.t==='shape'?'Tap where this shape belongs':'Tap where this country is';
+  if(!hint.hidden)hint.textContent=S.guess?(TOUCH?`Drag the ${aimShape(rd)?'shape':'pin'} to fine-tune · pinch to zoom`:`Drag the ${aimShape(rd)?'shape':'pin'} to fine-tune · scroll to zoom`):rd.t==='shape'?'Tap where this shape belongs':'Tap where this country is';
   if(key!==pkey){pkey=key;P.innerHTML=panelHTML(m,i,rd,c,ph);bindPanel(ph)}
   renderStatus(ph);tick();
 }
@@ -732,20 +809,22 @@ function clue(rd,c){
 }
 const timerHTML=`<div class="timer"><i id="tbar"></i><b id="tsec"></b></div>`;
 const reactHTML=`<div class="reacts">${EMOJI.map(e=>`<button data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('')}</div>`;
+// Easy names the country as soon as you have placed it.
+const named=c=>sizeShown()?`<div class="named">It's <b>${esc(c.name)}</b></div>`:'';
 function panelHTML(m,i,rd,c,ph){
-  if(ph==='place')return head(m,i,rd)+clue(rd,c)+`<p class="how hide-m">${rd.t==='shape'?(TOUCH?'Where does this shape go? Tap the map to drop it, then drag it to fine-tune.':'Where does this shape go? Hover to preview it, click the map to drop it, drag it to fine-tune.'):rd.t==='flag'?'Whose flag is this? Tap the map where that country is.':'Which country has this capital? Tap the map where it is.'}</p><div class="act">${timerHTML}<button class="btn big" id="lock" ${S.guess?'':'disabled'}>Lock it in</button></div><div id="status"></div>`;
+  if(ph==='place')return head(m,i,rd)+clue(rd,c)+`<div class="act">${timerHTML}<button class="btn big" id="lock" ${S.guess?'':'disabled'}>Lock it in</button></div><div id="status"></div>`;
   if(ph==='bonus'){const q=rd.t==='flag'?'cap':'flag';
-    return head(m,i,rd)+`<h3>Bonus +${BONUS_PTS}: ${q==='cap'?"what's its capital?":'which flag is it?'}</h3><div class="opts${q==='flag'?' flags':''}">${rd.o.map(code=>{const x=BY[code];return q==='cap'?`<button class="opt cap" data-o="${code}">${esc(x.cap)}</button>`:`<button class="opt" data-o="${code}" aria-label="Flag option">${flagImg(code,'Flag option')}</button>`}).join('')}</div><div class="act">${timerHTML}<button id="skipb">Skip bonus</button></div><div id="status"></div>`}
+    return head(m,i,rd)+named(c)+`<h3>+${BONUS_PTS} · ${q==='cap'?'Its capital?':'Its flag?'}</h3><div class="opts${q==='flag'?' flags':''}">${rd.o.map(code=>{const x=BY[code];return q==='cap'?`<button class="opt cap" data-o="${code}">${esc(x.cap)}</button>`:`<button class="opt" data-o="${code}" aria-label="Flag option">${flagImg(code,'Flag option')}</button>`}).join('')}</div><div class="act">${timerHTML}<button id="skipb">Skip</button></div><div id="status"></div>`}
   if(ph==='wait'||ph==='watch'){const a=S.local.r[i];
-    return head(m,i,rd)+clue(rd,c)+`<h3>${ph==='wait'?'Locked in. Waiting…':"Match in progress. You're watching and will be in the next one"}</h3>${a&&a.b?`<p class="how">Bonus answer ${a.bo?'<b style="color:var(--good)">correct</b>':'<b style="color:var(--hot)">wrong</b>'}. Placement score shows at the reveal.</p>`:''}<div id="status"></div><button id="force" hidden>Reveal now</button>${ph==='watch'?`<div><label for="nm2">Your name, to join the next match</label><input id="nm2" class="nm2" maxlength="16" placeholder="Type your name" value="${esc(S.me.name)}"></div>`:''}`+reactHTML}
+    return head(m,i,rd)+(ph==='wait'?named(c):'')+clue(rd,c)+`<h3>${ph==='wait'?`Locked in${a&&a.b?(a.bo?' · bonus ✓':' · bonus ✗'):''}`:"Watching · you'll play the next match"}</h3><div id="status"></div><button id="force" hidden>Reveal now</button>${ph==='watch'?`<div><label for="nm2">Your name, to join the next match</label><input id="nm2" class="nm2" maxlength="16" placeholder="Type your name" value="${esc(S.me.name)}"></div>`:''}`+reactHTML}
   // reveal
   const tot=totals(i);const rows=m.players.map(p=>({p,a:ansOf(p.pid).r[i]||{}})).sort((x,y)=>(+y.a.tot||0)-(+x.a.tot||0));const best=rows[0]&&(+rows[0].a.tot||0);
   const last=i+1>=m.rounds.length;
   return`<div class="rhead"><span class="tag">Round ${i+1} of ${m.rounds.length}</span><span class="tag kind">Answer</span></div>
-  <div class="rev">${flagImg(c.c,c.name+' flag')}<div><h2>${esc(c.name)}</h2><p>Capital: ${esc(c.cap)}</p></div></div>
+  <div class="rev">${flagImg(c.c,c.name+' flag')}<div><h2>${esc(c.name)}</h2><p>${esc(c.cap)}</p></div></div>
   <div class="res">${rows.map(({p,a})=>`<div class="rr${rows.length>1&&(+a.tot||0)===best&&best>0?' win':''}" style="--c:${safeColor(p.color)}"><i class="dot"></i><span class="nm">${esc(safeName(p.name))}${p.pid===S.me.pid?' (you)':''}</span><span class="pt">+${+a.tot||0}</span>
-   <span class="br">${!a.g?'No placement':(+a.km||0)===0||(+a.p||0)>=990?'Spot on!':`${(+a.km||0).toLocaleString()} km off`} · place ${+a.p||0} · bonus ${a.bo?'+'+BONUS_PTS:'0'} · speed ${+a.s||0} · total ${tot[p.pid]}</span></div>`).join('')}</div>
-  ${isPlayer()?`<div class="act">${timerHTML}<button class="btn big" id="next">${last?'See final results':'Next round'}</button></div><p class="how" style="font-size:13px">Moves on when everyone's ready, or when the timer runs out.</p>`:''}<div id="status"></div>`+reactHTML;
+   <span class="br">${!a.g?'No guess':(+a.km||0)===0||(+a.p||0)>=990?'Spot on!':`${(+a.km||0).toLocaleString()} km off`}${a.bo?' · bonus ✓':''}</span></div>`).join('')}</div>
+  ${isPlayer()?`<div class="act">${timerHTML}<button class="btn big" id="next">${last?'See final results':'Next round'}</button></div>`:''}<div id="status"></div>`+reactHTML;
 }
 function bindPanel(ph){
   const P=$('#panel');const n2=$('#nm2');if(n2)n2.oninput=()=>{S.me.name=n2.value.trim().slice(0,16);LS.set('name',S.me.name);$('#nm').value=S.me.name;saveSeat();pushPresence()};
@@ -761,7 +840,7 @@ function renderStatus(ph){
   const el=$('#status');if(!el)return;const m=S.match,i=m.round;
   const rows=m.players.filter(p=>p.pid!==S.me.pid).map(p=>{const a=ansOf(p.pid),r=a.r[i];let s,ok=0;
     if(ph==='reveal'){s=a.ready>=i?'ready':'reading…';ok=a.ready>=i}else{s=r?.d?'done':r?.lk?'locked in, on bonus':'placing…';ok=!!r?.d}
-    if(!online(p.pid)&&S.room&&!ok)s+=' (offline?)';
+    if(!ok&&S.room&&!online(p.pid))s=gone(p.pid)?'disconnected, not waiting':s+' (offline?)';
     return`<div class="st" style="--c:${safeColor(p.color)}"><i class="dot"></i>${esc(safeName(p.name))}<em class="${ok?'ok':''}">${s}</em></div>`});
   el.innerHTML=rows.join('');
   const f=$('#force');if(f){const since=ph==='reveal'?(S.local.ready>=i?S.readyAt||0:0):(S.local.r[i]?.dt||0);f.hidden=!(isPlayer()&&since&&Date.now()-since>(ph==='reveal'?8000:20000)&&!(ph==='reveal'&&!canWrite()))}
@@ -774,10 +853,14 @@ function tick(){
   if(ph==='bonus'&&S.local.bst[i]){tot=BONUS_S;left=BONUS_S-(Date.now()-S.local.bst[i])/1000}
   if(ph==='reveal'&&S.revealAt){tot=NEXT_S;left=NEXT_S-(Date.now()-S.revealAt)/1000}
   if(left==null)return;const tb=$('#tbar'),ts=$('#tsec');
+  if(ph==='place'&&left>0&&left<=5){const t=i+':'+Math.ceil(left);if(S.tickS!==t){S.tickS=t;SFX.play('tick')}}
   if(tb)tb.style.setProperty('--w',Math.max(0,left/tot*100)+'%');if(ts)ts.textContent=Math.max(0,Math.ceil(left));
   if(left<=0){if(ph==='place')lock();else if(ph==='bonus')answerBonus(null);else if(ph==='reveal'){const k=m.id+':'+i;if(!S.force.next[k]){S.force.next[k]=1;if(S.local.ready<i)ready();else refresh()}}}
 }
-setInterval(()=>{tick();if(document.body.dataset.view==='game'&&$('#force')?.hidden)renderStatus(phase())},200);
+setInterval(()=>{tick();const m=S.match;
+  // Time alone can move the game on (the round deadline, or a player gone long enough), so check every tick.
+  if(m&&m.status==='playing'&&WORLD){if(m.id+':'+m.round+':'+phase()!==lastKey)refresh();else maybeAdvance()}
+  if(document.body.dataset.view==='game'&&$('#force')?.hidden)renderStatus(phase())},200);
 
 /* ---------- actions ---------- */
 function lock(){
@@ -788,35 +871,41 @@ function lock(){
   if(g&&rd.t==='shape'&&p>=1000){const a=proj(g),b=proj(c.ct);if(a&&b)S.snapA={dx:a[0]-b[0],dy:a[1]-b[1],t0:performance.now()};g=c.ct.slice();km=0;sn=1}
   const left=Math.max(0,PLACE_S-(Date.now()-(S.local.st[i]||Date.now()))/1000);
   S.local.r[i]={lk:1,g:g||null,p,km,sn,s:Math.round(100*(left/PLACE_S)*(p/1000)),d:0};
-  S.local.bst[i]=Date.now();pushMine();refresh();
+  S.local.bst[i]=Date.now();pushMine();refresh();SFX.play(sn?'snap':'lock');
   if(sn){buzz([10,40,16]);toast('🧲 Snapped into place',1800);requestAnimationFrame(()=>snapStep(true))}
 }
 function answerBonus(code,btn){
   const m=S.match,i=m.round,rd=m.rounds[i];const a=S.local.r[i];if(!a||a.d)return;
   const ok=code===rd.c?1:0;
   const fin=()=>{S.local.r[i]={...a,b:code,bo:ok,d:1,dt:Date.now(),tot:a.p+a.s+(ok?BONUS_PTS:0)};pushMine();refresh()};
+  if(btn)SFX.play(ok?'good':'bad');
   if(btn){document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.o===rd.c)o.classList.add('ok')});if(!ok)btn.classList.add('bad');setTimeout(fin,700)}else fin();
 }
 function ready(){const i=S.match.round;if(S.local.ready>=i)return;S.local.ready=i;S.readyAt=Date.now();pushMine();refresh()}
 function maybeAdvance(){
   const m=S.match;if(!m||m.status!=='playing'||!canWrite()||phase()!=='reveal')return;const i=m.round,k=m.id+':'+i;
-  const all=m.players.every(p=>ansOf(p.pid).ready>=i)||(S.force.next[k]&&S.local.ready>=i);
+  if(m.players.length>1&&!linked())return; // offline: wait for the room rather than run ahead of it
+  const all=m.players.every(p=>ansOf(p.pid).ready>=i||gone(p.pid))||(S.force.next[k]&&S.local.ready>=i);
   if(!all||S.adv===k)return;S.adv=k;
-  if(i+1<m.rounds.length)updateMatch({round:i+1});else updateMatch({status:'done'});
+  if(i+1<m.rounds.length)updateMatch({round:i+1,rt:Date.now()});else updateMatch({status:'done'});
 }
-function react(e){if(!EMOJI.includes(e))return;floatReact(e,S.me.color,S.me.name||'You');S.room?.presence({react:{e,t:Date.now()}}).catch(()=>{})}
+function react(e){if(!EMOJI.includes(e))return;floatReact(e,S.me.color,S.me.name||'You');SFX.play('pop');S.room?.presence({react:{e,t:Date.now()}}).catch(()=>{})}
 function floatReact(e,color,name){const d=document.createElement('div');d.className='fl';d.style.left=(10+Math.random()*75)+'%';d.style.setProperty('--c',safeColor(color));const b=document.createElement('b');b.textContent=e;const s=document.createElement('span');s.textContent=safeName(name);d.append(b,s);$('#floats').append(d);setTimeout(()=>d.remove(),2500)}
 let tt;function toast(t,ms=4500){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,ms)}
-let quitArm=0;$('#quit').onclick=()=>{if(Date.now()-quitArm<3000){updateMatch({status:'ended'});return}quitArm=Date.now();$('#quit').textContent='Tap again to end';setTimeout(()=>$('#quit').textContent='End match',3000)};
+let quitArm=0;$('#quit').onclick=()=>{const host=amHost();
+  if(Date.now()-quitArm<3000){quitArm=0;if(!host){NET.leave();return}
+    const m=S.match;updateMatch({status:'ended',end:{r:phase()==='reveal'?m.round:m.round-1,pid:S.me.pid,name:S.me.name||'The host'}});return}
+  quitArm=Date.now();$('#quit').textContent=host?(innerWidth<600?'End for all?':'Tap again to end for everyone'):'Tap again to leave';
+  setTimeout(()=>{if(Date.now()-quitArm>=2900){quitArm=0;renderHeader(document.body.dataset.view)}},3000)};
 
 /* ---------- final ---------- */
 function renderFinal(){
-  const m=S.match,tot=totals(m.rounds.length-1),ps=m.players.slice().sort((a,b)=>tot[b.pid]-tot[a.pid]);
+  const m=S.match,last=lastRound(m),early=m.status==='ended',tot=totals(last),ps=m.players.slice().sort((a,b)=>tot[b.pid]-tot[a.pid]);
   const top=ps[0],tie=ps.length>1&&tot[ps[0].pid]===tot[ps[1].pid];
-  const title=ps.length<2?`You scored ${tot[top.pid]}`:tie?"It's a tie!":`${safeName(top.name)} wins!`;
-  $('#fincard').innerHTML=`<span class="tag" style="align-self:flex-start">Final score · ${m.rounds.length} rounds · ${esc(m.settings.region)}</span><h1>${esc(title)}</h1>
+  const title=ps.length<2?`You scored ${tot[top.pid]}`:tie?"It's a tie!":`${safeName(top.name)} ${early?'was ahead':'wins!'}`;
+  $('#fincard').innerHTML=`<span class="tag" style="align-self:flex-start">${early?`Ended early by ${esc(safeName(m.end.name))} · ${last+1} of ${m.rounds.length} rounds`:`Final score · ${m.rounds.length} rounds`} · ${esc(m.settings.region)}</span><h1>${esc(title)}</h1>
   <div class="pod">${ps.map((p,k)=>`<div class="rr${k===0&&!tie&&ps.length>1?' win':''}" style="--c:${safeColor(p.color)}"><i class="dot"></i><span class="nm">${esc(safeName(p.name))}${p.pid===S.me.pid?' (you)':''}</span><span class="pt">${tot[p.pid]}</span></div>`).join('')}</div>
-  <h3>Round by round</h3><div class="rbr">${m.rounds.map((rd,j)=>{const c=BY[rd.c];return`<div class="rb"><span class="nm">${esc(c?.name)}</span><div class="bars">${m.players.map(p=>`<i style="--c:${safeColor(p.color)};--w:${Math.max(2,((+ansOf(p.pid).r[j]?.tot||0)/1300)*100)}%"></i>`).join('')}</div></div>`}).join('')}</div>
+  <h3>Round by round</h3><div class="rbr">${m.rounds.slice(0,last+1).map((rd,j)=>{const c=BY[rd.c];return`<div class="rb"><span class="nm">${esc(c?.name)}</span><div class="bars">${m.players.map(p=>`<i style="--c:${safeColor(p.color)};--w:${Math.max(2,((+ansOf(p.pid).r[j]?.tot||0)/1300)*100)}%"></i>`).join('')}</div></div>`}).join('')}</div>
   <div class="finbtns">${canWrite()&&amHost()?'<button class="btn big" id="rematch">Rematch</button>':''}<button class="big" id="tolobby">Back to lobby</button></div>${amHost()?'':'<p class="muted" style="margin:0;font-weight:700">The host can start a rematch.</p>'}`;
   $('#fincard').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='rematch'){S.set={...m.settings};const lp=lobbyPlayers(),ids=new Set(lp.map(p=>p.pid)),ps2=[...lp,...(S.room?[]:m.players.filter(p=>!ids.has(p.pid)))];startMatch(ps2.map(p=>({pid:p.pid,name:p.pid===S.me.pid?(S.me.name||p.name):p.name,color:p.pid===S.me.pid?S.me.color:p.color})))}
@@ -827,7 +916,9 @@ function renderFinal(){
 let lastKey='',finKey='';
 function onMatch(){
   const m=S.match;
-  if(m&&m.id&&S.local.mid!==m.id){S.local=LS.get('ans:'+m.id,null)||{mid:m.id,r:{},ready:-1,st:{},bst:{},draft:null};S.local.bst=S.local.bst||{};S.local.st=S.local.st||{};subAnswers(m.id)}
+  const pv=S.prevM;S.prevM=m?{id:m.id,status:m.status}:null;
+  if(m&&pv&&pv.id===m.id&&pv.status==='playing'&&m.status==='ended'&&m.end?.pid!==S.me.pid)toast(`${safeName(m.end?.name||'The host')} ended the match${+m.end?.r>=0?'. Scores so far:':'.'}`);
+  if(m&&m.id&&S.local.mid!==m.id){S.local=LS.get('ans:'+m.id,null)||{mid:m.id,r:{},ready:-1,st:{},bst:{},draft:null};S.local.bst=S.local.bst||{};S.local.st=S.local.st||{};subAnswers(m.id);trackOffline()}
   refresh();
 }
 function refresh(){
@@ -840,22 +931,24 @@ function onPhase(ph){
   const m=S.match;if(!m||!ph){resetZoom();return}const i=m.round;
   if(ph==='place'){resetZoom();S.guess=S.local.draft&&S.local.draft.i===i?S.local.draft.g:null;if(!S.local.st[i]&&isPlayer()){S.local.st[i]=Date.now();saveLocal()}}
   if(ph==='bonus'&&!S.local.bst[i]){S.local.bst[i]=Date.now();saveLocal()}
-  if(ph==='reveal'){fitReveal();S.revealAt=Date.now()}
+  if(ph==='reveal'){fitReveal();S.revealAt=Date.now();SFX.play('reveal')}
+  if(ph==='place'&&isPlayer())SFX.play('round');
   pkey='';
 }
 function render(){
   // Home (create or join) until this browser is in a room; the room's lobby, game or final card after.
   const m=S.match,act=NET.active();
-  const view=!act?'home':!WORLD?'lobby':m&&m.status==='playing'&&m.rounds?'game':m&&m.status==='done'&&isPlayer()&&S.dismissed!==m.id?'final':'lobby';
+  const view=!act?'home':!WORLD?'lobby':m&&m.status==='playing'&&m.rounds?'game':m&&(m.status==='done'||(m.status==='ended'&&+m.end?.r>=0))&&isPlayer()&&S.dismissed!==m.id?'final':'lobby';
   document.body.dataset.view=view;
   $('#home').hidden=view!=='home';$('#lobby').hidden=view!=='lobby';$('#final').hidden=view!=='final';$('#netpill').hidden=view==='home';
+  if(view!=='lobby')S.lobbyN=null;
   if(view==='home'){renderHome();$('#maphint').hidden=true}
   if(!WORLD){if(view==='lobby')renderLobby();return}
   renderHeader(view);drawBorders();
   // The panel sits behind the lobby and final cards; show the scoring notes there, not a stale round.
-  if(view!=='game'&&pkey!=='info'){pkey='info';$('#panel').innerHTML=`<h3>How scoring works</h3><p class="how">Placement: up to 1000 pts, based on how far your drop is from the real spot. Bigger countries forgive more.</p><p class="how">Bonus: +200 for the right flag or capital.</p><p class="how">Speed: up to +100 for locking in fast and close.</p>`}
+  if(view!=='game'&&pkey!=='info'){pkey='info';$('#panel').innerHTML=`<h3>Scoring</h3><p class="how">📍 Up to 1000 for the spot<br>⭐ +200 bonus<br>⚡ Up to +100 for speed</p>`}
   if(view==='lobby'){renderLobby();$('#maphint').hidden=true}
-  if(view==='final'){const k=m.id+':'+amHost()+':'+JSON.stringify(totals(m.rounds.length-1));if(k!==finKey){finKey=k;renderFinal()}$('#maphint').hidden=true}
+  if(view==='final'){const k=m.id+':'+m.status+':'+amHost()+':'+JSON.stringify(totals(lastRound(m)));if(k!==finKey){finKey=k;renderFinal();if(S.finSnd!==m.id){S.finSnd=m.id;SFX.play('win')}}$('#maphint').hidden=true}
   if(view==='game')renderGame();
   drawMarks();pushPresence();
 }
@@ -872,8 +965,8 @@ function subDb(){
   S.db.collection('seats').onSnapshot(qs=>{const o={};for(const d of qs.docs){const x=d.data();if(x&&x.pid)o[x.pid]=x}S.seats=o;if(document.body.dataset.view==='lobby')renderLobby()},()=>{});
 }
 function onPeers(){
-  S.peers=S.room.peers().filter(p=>p.kind==='viewer'&&!p.sameTab);
-  for(const p of S.peers){const r=p.presence?.react;if(!(p.peer in S.lastReact)){S.lastReact[p.peer]=+r?.t||0;continue}if(!r||!r.t)continue;const seen=S.lastReact[p.peer];if(r.t>seen){S.lastReact[p.peer]=r.t;if(EMOJI.includes(r.e))floatReact(r.e,p.presence.color,p.presence.name)}}
+  S.peers=S.room.peers().filter(p=>p.kind==='viewer'&&!p.sameTab);trackOffline();
+  for(const p of S.peers){const r=p.presence?.react;if(!(p.peer in S.lastReact)){S.lastReact[p.peer]=+r?.t||0;continue}if(!r||!r.t)continue;const seen=S.lastReact[p.peer];if(r.t>seen){S.lastReact[p.peer]=r.t;if(EMOJI.includes(r.e)){floatReact(r.e,p.presence.color,p.presence.name);SFX.play('pop')}}}
   refresh();
 }
 

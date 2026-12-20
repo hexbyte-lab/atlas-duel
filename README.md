@@ -14,6 +14,10 @@ A wrong code says the room isn't open; it never creates an empty room. If the ho
 
 Each round: place the country (30 s), answer the bonus (12 s), then see the reveal. The next round starts when everyone is ready, or after 20 s.
 
+On Easy, shape rounds let you aim with the shape at its real size, and the country is named once you've placed it. On Normal and Hard you drop a pin, so the size doesn't give it away.
+
+If a player drops out (closed tab, locked phone, lost signal), the rest stop waiting for them after about 20 s, and a round never runs past 48 s. They rejoin the current round when they come back. The host can end a match early for everyone, and the final card keeps the scores so far; anyone else can leave.
+
 ## How it works
 
 It's one static page, `index.html`, plus its data:
