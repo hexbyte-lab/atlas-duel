@@ -6,9 +6,11 @@ A geography duel you play by link, with no accounts. Each round shows a country'
 
 ## How to play
 
-1. Open the site. The address bar gets a room code (`?room=xxxxxx`).
-2. Press **Copy link** and send it to your friends. Up to 8 can play; anyone else watches and joins the next match.
-3. Everyone types a name, and anyone presses **Start the duel**.
+1. The host opens the site and presses **Create a room**. They get a 5-character room code, such as `K7QPM`.
+2. Friends open the site, type the code and press **Join**. The host can instead send the link (**Copy link**, or **Share link** on phones), which opens straight into the room. Up to 8 can play; anyone else watches and joins the next match.
+3. Everyone types a name. The host picks the settings and presses **Start the duel**.
+
+A wrong code says the room isn't open; it never creates an empty room. If the host leaves, another player takes over as host after a few seconds and the match carries on. If the host only reloads, they keep the host role.
 
 Each round: place the country (30 s), answer the bonus (12 s), then see the reveal. The next round starts when everyone is ready, or after 20 s.
 
@@ -22,7 +24,7 @@ It's one static page, `index.html`, plus its data:
 | `meta.json` | Names, capitals, regions and centroids |
 | `flags.json` | Flag SVGs |
 
-Multiplayer runs peer-to-peer over WebRTC through [PeerJS](https://peerjs.com/). The first browser to open a room hosts it, and the rest connect to that browser. The free PeerJS cloud server only introduces the browsers to each other. Game moves go directly between players, or through PeerJS's relay when a network blocks direct connections.
+Multiplayer runs peer-to-peer over WebRTC through [PeerJS](https://peerjs.com/). The host's browser holds the room code as its PeerJS id, and the rest connect to that browser. Only a browser that created the room, or has already been in it, may take the id over; that is how hosting passes on. The free PeerJS cloud server only introduces the browsers to each other. Game moves go directly between players, or through PeerJS's relay when a network blocks direct connections.
 
 ## Run locally
 
@@ -32,4 +34,4 @@ Browsers block the data files over `file://`, so serve the folder:
 npx serve .
 ```
 
-To test multiplayer on one machine, open the same room in two different origins, for example `http://localhost:3000/?room=test` and `http://127.0.0.1:3000/?room=test`. Two tabs on one origin share a player id.
+To test multiplayer on one machine, create a room at `http://localhost:3000/`, then join it from a second origin: open `http://127.0.0.1:3000/` and type the code. Two tabs on one origin share a player id.
