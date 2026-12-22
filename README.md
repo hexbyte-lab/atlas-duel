@@ -26,7 +26,10 @@ It's one static page, `index.html`, plus its data:
 |---|---|
 | `world.json` | Country borders (TopoJSON) |
 | `meta.json` | Names, capitals, regions and centroids |
-| `flags.json` | Flag SVGs |
+| `flags/` | One SVG per flag, loaded a round ahead |
+| `fonts/` | Barlow and Barlow Condensed (OFL) |
+| `vendor/map.js` | The parts of D3 and topojson-client the map uses, bundled with esbuild |
+| `vendor/peerjs.min.js` | PeerJS 1.5.4, loaded when someone creates or joins a room |
 
 Multiplayer runs peer-to-peer over WebRTC through [PeerJS](https://peerjs.com/). The host's browser holds the room code as its PeerJS id, and the rest connect to that browser. Only a browser that created the room, or has already been in it, may take the id over; that is how hosting passes on. The free PeerJS cloud server only introduces the browsers to each other. Game moves go directly between players, or through PeerJS's relay when a network blocks direct connections.
 
